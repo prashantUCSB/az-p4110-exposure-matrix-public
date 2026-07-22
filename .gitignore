@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+figures/mask_ref_test.png
+.venv/
+gui_*.log
+
+# PyInstaller build artefacts
+build/
+dist/
+*.egg-info/
