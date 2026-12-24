@@ -15,6 +15,10 @@ Creates test_files/test_mask.gds with three cells on Layer 1 / datatype 0:
   LS_ARRAY     — Five L/S pitches (0.5, 1, 2, 4, 8 µm) stacked vertically,
                  each 150 µm wide.  Use to test resolution-limit behaviour.
 
+Every polygon is CHROME.  Load the file with Light-field polarity in the GUI
+(mask_gds.rasterise(..., "light")); Dark-field treats polygons as openings
+and prints every cell inverted.
+
 Usage:
     python generate_test_gds.py
 Output:
@@ -40,7 +44,7 @@ def rect(x0: float, y0: float, x1: float, y1: float) -> gdstk.Polygon:
 def add_ls_h(cell: gdstk.Cell,
              x0: float, y0: float, width: float, height: float,
              bar: float, space: float) -> None:
-    """Horizontal chrome bars (dark-field L/S)."""
+    """Horizontal chrome bars (L/S, bars drawn as chrome)."""
     pitch = bar + space
     y = y0
     while y + bar <= y0 + height + 1e-9:
@@ -52,32 +56,27 @@ def add_contacts_df(cell: gdstk.Cell,
                     x0: float, y0: float, width: float, height: float,
                     sq: float, pitch: float) -> None:
     """
-    Dark-field contact holes: chrome surrounds, square openings.
-    Drawn as chrome strips between the openings.
+    Contact holes: chrome surrounds, square openings sq wide on a pitch grid.
+    Drawn as chrome rails between the openings: each pitch cell holds one
+    hole centred in it, so a rail is pitch - sq wide (half that at the
+    region's edges). A partial pitch cell at the far edge stays chrome.
     """
     half_rail = (pitch - sq) / 2
-    # Horizontal rails
-    y = y0
-    while y < y0 + height - 1e-9:
-        h = min(half_rail, y0 + height - y)
-        if h > 1e-9:
-            cell.add(rect(x0, y, x0 + width, y + h))
-        y += pitch
-    # Vertical rails (overlapping corners are fine in GDS)
-    x = x0
-    while x < x0 + width - 1e-9:
-        w = min(half_rail, x0 + width - x)
-        if w > 1e-9:
-            cell.add(rect(x, y0, x + w, y0 + height))
-        x += pitch
-    # Right edge rail
-    x_last = x0 + width - half_rail
-    if x_last < x0 + width:
-        cell.add(rect(x_last, y0, x0 + width, y0 + height))
-    # Top edge rail
-    y_last = y0 + height - half_rail
-    if y_last < y0 + height:
-        cell.add(rect(x0, y_last, x0 + width, y0 + height))
+
+    def rails(lo: float, span: float):
+        n = int(span / pitch + 1e-9)           # whole pitch cells
+        for k in range(n + 1):
+            a = max(lo, lo + k * pitch - half_rail)
+            b = min(lo + span, lo + k * pitch + half_rail)
+            if b - a > 1e-9:
+                yield a, b
+        if lo + n * pitch + half_rail < lo + span - 1e-9:   # partial cell: chrome
+            yield lo + n * pitch + half_rail, lo + span
+
+    for a, b in rails(y0, height):             # horizontal rails
+        cell.add(rect(x0, a, x0 + width, b))
+    for a, b in rails(x0, width):              # vertical rails (overlaps are fine)
+        cell.add(rect(a, y0, b, y0 + height))
 
 
 # ── Cell 1: MIXED_MASK ───────────────────────────────────────────────────────
@@ -186,6 +185,7 @@ def main() -> None:
     print()
     print("To import: select 'GDS File' in the Mask Pattern panel,")
     print(f"browse to {out.resolve()}, then pick a cell and layer.")
+    print("Polarity: Light-field (the polygons are chrome).")
 
 
 if __name__ == "__main__":

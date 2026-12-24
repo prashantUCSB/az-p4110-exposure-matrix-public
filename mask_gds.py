@@ -188,8 +188,13 @@ def rasterise(info: GdsInfo,
 
     Parameters
     ----------
-    polarity : 'dark'  — polygons = chrome  (mask = 1 inside, 0 outside)
-               'light' — polygons = clear   (mask inverted after rendering)
+    polarity : 'dark'  — polygons = clear openings, the rest chrome
+                         (mask = 1 inside, 0 outside)
+               'light' — polygons = chrome, the rest clear
+                         (mask inverted after rendering)
+               The mask is a transmission map: 1 = clear, light passes and
+               positive resist clears (resist_sim builds the aerial image
+               from it directly).
     cx_um, cy_um : centre of the square crop window in GDS µm coordinates.
     window_um    : side length of the crop window in µm.
     out_px       : output pixel count (square).
@@ -243,7 +248,7 @@ def preview_raster(info: GdsInfo,
                    layer: int,
                    datatype: int,
                    out_px: int = 512) -> np.ndarray:
-    """Low-resolution dark-field raster of the full cell bbox (8 % margin)."""
+    """Low-resolution raster of the full cell bbox (8 % margin), polygons = 1."""
     x0, y0, x1, y1 = info.bbox.get(cell_name, (0.0, 0.0, 1.0, 1.0))
     cx     = (x0 + x1) / 2.0
     cy     = (y0 + y1) / 2.0

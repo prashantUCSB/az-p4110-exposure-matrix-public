@@ -325,7 +325,7 @@ class MainWindow(QMainWindow):
         self._gds_cell_combo  = QComboBox()
         self._gds_layer_combo = QComboBox()
         self._gds_cell_combo.setToolTip("Top-level cell to simulate")
-        self._gds_layer_combo.setToolTip("Layer : datatype pair to use as chrome")
+        self._gds_layer_combo.setToolTip("Layer : datatype pair to simulate")
         gds_sel_form.addRow("Cell:",  self._gds_cell_combo)
         gds_sel_form.addRow("Layer:", self._gds_layer_combo)
         self._gds_cell_combo.currentTextChanged.connect(self._on_gds_cell_change)
@@ -339,11 +339,11 @@ class MainWindow(QMainWindow):
         self._gds_light_rb = QRadioButton("Light-field")
         self._gds_dark_rb.setChecked(True)
         self._gds_dark_rb.setToolTip(
-            "Dark-field: drawn polygons = chrome (opaque)\n"
-            "Used for most positive-resist masks")
+            "Dark-field: drawn polygons = clear openings, the rest chrome\n"
+            "For files drawn as the openings (UCSB TCR plates: drawn = clear)")
         self._gds_light_rb.setToolTip(
-            "Light-field: drawn polygons = clear (transparent)\n"
-            "Inverts the mask — use for implant / etch layers")
+            "Light-field: drawn polygons = chrome, the rest clear\n"
+            "For files drawn as the chrome (e.g. generate_test_gds.py)")
         pol_bg = QButtonGroup(self)
         pol_bg.addButton(self._gds_dark_rb)
         pol_bg.addButton(self._gds_light_rb)
@@ -2726,15 +2726,17 @@ GDSII file (on demand — may take a few seconds for large chips).</p>
           Choosing a new cell updates the Layer combo and resets the
           crop centre to the cell's bounding-box centre.</td></tr>
   <tr><td>Layer combo</td>
-      <td>Layer : datatype pair to use as chrome.  Format:
+      <td>Layer : datatype pair to simulate.  Format:
           <code>Layer N : DT M</code>.  All layer/DT pairs present in
-          the selected cell are listed.</td></tr>
+          the selected cell are listed.  The polarity below says whether
+          its polygons are openings or chrome.</td></tr>
   <tr><td>Dark-field</td>
-      <td>Drawn polygons = chrome (opaque).  Standard for positive-resist
-          masks.  Polygon-free areas let light through.</td></tr>
+      <td>Drawn polygons = clear openings; everything else is chrome.
+          For files drawn as the openings, as UCSB TCR plates are
+          (drawn = clear).  The default.</td></tr>
   <tr><td>Light-field</td>
-      <td>Inverted: drawn polygons = clear apertures.  Used for implant,
-          etch, or lift-off layers.</td></tr>
+      <td>Inverted: drawn polygons = chrome; everything else is clear.
+          For files drawn as the chrome, such as the test GDS below.</td></tr>
 </table>
 
 <h3>Crop window</h3>
@@ -2805,12 +2807,14 @@ the crop window (boolean intersection via gdstk) and saves:</p>
 
 <h3>Generating a test GDS file</h3>
 <p>Run <code>python generate_test_gds.py</code> to create
-<code>test_files/test_mask.gds</code> with three cells for testing:</p>
+<code>test_files/test_mask.gds</code> with three cells for testing.
+Its polygons are the <b>chrome</b>, so load it with <b>Light-field</b>
+polarity; with Dark-field every cell prints inverted.</p>
 <table>
   <tr><th>Cell</th><th>Content</th></tr>
   <tr><td>MIXED_MASK</td>
-      <td>100 × 100 µm 4-quadrant dark-field pattern (mirrors the
-          built-in mixed mask for comparison).</td></tr>
+      <td>100 × 100 µm 4-quadrant pattern of chrome bars and contact-hole
+          rails (mirrors the built-in mixed mask for comparison).</td></tr>
   <tr><td>SQUARES_GRID</td>
       <td>5 × 5 grid of chrome squares, 0.5 → 8 µm.</td></tr>
   <tr><td>LS_ARRAY</td>

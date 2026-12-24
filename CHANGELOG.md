@@ -6,6 +6,32 @@ All notable changes are documented here. Dates are in YYYY-MM-DD format.
 
 ## [Unreleased] — 2026-07-22
 
+### Fixed — GDS polarity wording (2026-12-23)
+
+- The GDS import's polarity labels said the opposite of what the engine does.
+  `resist_sim` treats the mask as transmission (1 = clear), and
+  `mask_gds.rasterise(..., "dark")` puts 1 inside the polygons, so **Dark-field
+  prints the drawn polygons as clear openings**. The tooltips, the Layer-combo
+  tooltip ("pair to use as chrome"), the in-app GDS help, `USER_MANUAL.md` §3a
+  and the `rasterise` docstring said "Dark-field: polygons = chrome". They now
+  say Dark-field = polygons are openings, the rest chrome (drawn = clear, the
+  default), and Light-field = polygons are chrome. Wording only: no behaviour
+  changed.
+- `generate_test_gds.py` draws its polygons as chrome, so the fixture must be
+  loaded with **Light-field**. Its docstring, printout, the in-app help and the
+  manual say so now; with the default Dark-field every fixture cell prints
+  inverted.
+
+### Fixed — test fixture contact holes (2026-12-23)
+
+- `generate_test_gds.add_contacts_df` drew each rail (pitch - sq)/2 wide, half
+  the width it should be, so MIXED_MASK's "2 µm" and "1 µm" contact holes came
+  out 3 µm and 1.5 µm (about 56 % open instead of 25 %). Each pitch cell now
+  holds one hole centred in it, with pitch - sq rails between holes and half
+  rails at the region's edges; a partial pitch cell stays chrome.
+  `test_files/test_mask.gds` is regenerated: only MIXED_MASK's two contact
+  quadrants differ (XOR); SQUARES_GRID and LS_ARRAY are unchanged.
+
 ### Fixed — matplotlib 3.11 compatibility and GUI launcher console window
 
 - **`app_gui.py`**: `matplotlib.cm.get_cmap()` was removed in matplotlib 3.11 (the

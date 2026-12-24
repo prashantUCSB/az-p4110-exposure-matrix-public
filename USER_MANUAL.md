@@ -118,9 +118,13 @@ Click **Stats** to compute the OASIS compression ratio vs equivalent GDSII (on d
 | Control     | Meaning                                                                  |
 | ----------- | ------------------------------------------------------------------------ |
 | Cell combo  | Top-level cell to simulate; auto-populated from the file                 |
-| Layer combo | Layer : datatype pair to use as chrome (`Layer N : DT M`)               |
-| Dark-field  | Polygons = chrome (standard for positive-resist masks)                   |
-| Light-field | Inverted: polygons = clear apertures (implant / etch layers)             |
+| Layer combo | Layer : datatype pair to simulate (`Layer N : DT M`)                     |
+| Dark-field  | Polygons = clear openings, the rest chrome. For files drawn as the openings, as UCSB TCR plates are (drawn = clear). The default |
+| Light-field | Inverted: polygons = chrome, the rest clear. For files drawn as the chrome, such as the test GDS fixture below |
+
+Pick the polarity from how the file was drawn, not from how much of the plate is chrome: a
+mostly-chrome TCR plate is drawn as its openings, so it is Dark-field. If a crop prints
+inverted (resist where you expect openings), switch the polarity.
 
 #### Crop window
 
@@ -175,7 +179,8 @@ intersection) and saves two files:
 
 Run `python generate_test_gds.py` to create `test_files/test_mask.gds` with cells
 `MIXED_MASK`, `SQUARES_GRID`, and `LS_ARRAY` for verifying the import pipeline
-against known geometry.
+against known geometry. Its polygons are the chrome, so load it with **Light-field**
+polarity; with Dark-field every cell prints inverted.
 
 ---
 
